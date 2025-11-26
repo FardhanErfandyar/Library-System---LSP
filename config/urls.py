@@ -16,6 +16,10 @@ urlpatterns = [
     path('manajemen-peminjaman/', views.manajemen_peminjaman, name='manajemen_peminjaman'),
     path('update-status/<int:loan_id>/<str:status_baru>/', views.update_status_peminjaman, name='update_status'),
     path('hapus-peminjaman/<int:loan_id>/', views.hapus_peminjaman, name='hapus_peminjaman'),
+    
+    path('manajemen-user/', views.manajemen_user, name='manajemen_user'),
+    path('user-action/<int:user_id>/<str:action>/', views.toggle_user_status, name='toggle_user_status'),
+    path('hapus-user/<int:user_id>/', views.hapus_user, name='hapus_user'),
 ]
 
 

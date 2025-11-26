@@ -3,7 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from .forms import LoginForm, RegisterForm
-from .models import Buku, Peminjaman
+from .models import Buku, Peminjaman, Peminjam
 from django.utils import timezone 
 
 def landing_page(request):
@@ -103,3 +103,46 @@ def hapus_peminjaman(request, loan_id):
     pinjaman.delete()
     messages.warning(request, "Data peminjaman berhasil dihapus.")
     return redirect('manajemen_peminjaman')
+
+@user_passes_test(lambda u: u.is_superuser)
+def manajemen_user(request):
+    users = Peminjam.objects.all().order_by('-date_joined')
+    return render(request, 'manajemen_user.html', {'users': users})
+
+@user_passes_test(lambda u: u.is_superuser)
+def toggle_user_status(request, user_id, action):
+    user_target = get_object_or_404(Peminjam, id=user_id)
+    
+    if user_target == request.user:
+        messages.error(request, "Anda tidak bisa mengubah status akun Anda sendiri.")
+        return redirect('manajemen_user')
+
+    if action == 'activate':
+        user_target.is_active = True
+        msg = f"User {user_target.username} berhasil diaktifkan."
+    elif action == 'deactivate':
+        user_target.is_active = False
+        msg = f"User {user_target.username} berhasil dinonaktifkan (Ban)."
+    elif action == 'make_staff':
+        user_target.is_staff = True
+        msg = f"User {user_target.username} diangkat menjadi Staff."
+    elif action == 'remove_staff':
+        user_target.is_staff = False
+        msg = f"User {user_target.username} diturunkan menjadi Member biasa."
+    
+    user_target.save()
+    messages.success(request, msg)
+    return redirect('manajemen_user')
+
+@user_passes_test(lambda u: u.is_superuser)
+def hapus_user(request, user_id):
+    user_target = get_object_or_404(Peminjam, id=user_id)
+    
+    if user_target == request.user:
+        messages.error(request, "Dilarang menghapus akun sendiri!")
+        return redirect('manajemen_user')
+        
+    username = user_target.username
+    user_target.delete()
+    messages.warning(request, f"User {username} telah dihapus permanen.")
+    return redirect('manajemen_user')
