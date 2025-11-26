@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Manajemen Peminjaman{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Dashboard Peminjaman</h2>
+            <p class="text-muted">Kelola persetujuan dan pengembalian buku.</p>
+        </div>
+        <span class="badge bg-danger p-2"><i class="bi bi-shield-lock"></i> Superuser Area</span>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Peminjam</th>
+                            <th>Buku</th>
+                            <th>Tgl Request</th>
+                            <th>Status</th>
+                            <th>Tgl Ambil</th>
+                            <th>Tgl Kembali</th>
+                            <th class="text-end pe-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan in loans %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">#{{ loan.id }}</td>
+                            
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle me-2 d-flex justify-content-center align-items-center fw-bold" style="width: 35px; height: 35px;">
+                                        {{ loan.id_peminjam.username|slice:":1"|upper }}
+                                    </div>
+                                    <div style="line-height: 1.2;">
+                                        <span class="d-block fw-semibold">{{ loan.id_peminjam.first_name }}</span>
+                                        <small class="text-muted">{{ loan.id_peminjam.username }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="fw-semibold text-dark">{{ loan.id_buku.judul_buku }}</td>
+                            
+                            <td>{{ loan.tgl_pesan|date:"d M Y" }}</td>
+
+                            <td>
+                                {% if loan.status_pinjam == 'diproses' %}
+                                    <span class="badge bg-warning text-dark">⏳ Diproses</span>
+                                {% elif loan.status_pinjam == 'disetujui' %}
+                                    <span class="badge bg-primary">📖 Sedang Pinjam</span>
+                                {% elif loan.status_pinjam == 'ditolak' %}
+                                    <span class="badge bg-danger">❌ Ditolak</span>
+                                {% else %}
+                                    <span class="badge bg-success">✅ Selesai</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ loan.tgl_ambil|date:"d M Y"|default:"-" }}</td>
+                            <td>{{ loan.tgl_kembali|date:"d M Y"|default:"-" }}</td>
+
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    {% if loan.status_pinjam == 'diproses' %}
+                                        <a href="{% url 'update_status' loan.id 'disetujui' %}" class="btn btn-success btn-sm" title="Setujui">
+                                            <i class="bi bi-check-lg"></i> Terima
+                                        </a>
+                                        <a href="{% url 'update_status' loan.id 'ditolak' %}" class="btn btn-outline-danger btn-sm" title="Tolak">
+                                            <i class="bi bi-x-lg"></i> Tolak
+                                        </a>
+                                    
+                                    {% elif loan.status_pinjam == 'disetujui' %}
+                                        <a href="{% url 'update_status' loan.id 'selesai' %}" class="btn btn-primary btn-sm" title="Kembalikan Buku">
+                                            <i class="bi bi-box-arrow-in-down"></i> Kembalikan
+                                        </a>
+                                    
+                                    {% else %}
+                                        <a href="{% url 'hapus_peminjaman' loan.id %}" class="btn btn-light border btn-sm text-muted" onclick="return confirm('Yakin hapus data ini selamanya?')">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Belum ada data peminjaman masuk.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
